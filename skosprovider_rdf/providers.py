@@ -207,10 +207,6 @@ class RDFProvider(MemoryProvider):
     def _get_id_for_subject(self, subject, uri):
         if (subject, DCTERMS.identifier, None) in self.graph:
             return self.to_text(self.graph.value(subject=subject, predicate=DCTERMS.identifier, any=False))
-        elif (subject, DC.identifier, None) in self.graph:
-            return self.to_text(self.graph.value(subject=subject, predicate=DC.identifier, any=False))
-        else:
-            return uri
 
     def _create_from_subject_predicate(self, subject, predicate):
         list = []
