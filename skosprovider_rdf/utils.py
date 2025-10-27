@@ -202,23 +202,20 @@ def _add_c(graph, provider, id):
                     (URIRef(collection.uri), DCTERMS.identifier, Literal(collection.id))
                 )
                 def _add_coll_superordinates_as_broader(member, collection):
-                    '''
+                    """
                     Recursively create broader relations between
                     a collection member and the superordinate concepts
-                    '''
-                    if collection.infer_concept_relations:
-                        for so in collection.superordinates:
-                            superordinate = provider.get_by_id(so)
-                            graph.add((
-                                URIRef(member.uri),
-                                SKOS.broader,
-                                URIRef(superordinate.uri)
-                            ))
-                        for pc in collection.member_of:
-                            parent_collection = provider.get_by_id(pc)
-                            _add_coll_superordinates_as_broader(
-                                member, parent_collection
-                            )
+                    """
+                    for s in collection.superordinates:
+                        superordinate = provider.get_by_id(s)
+                        if superordinate:
+                            if superordinate.type == 'concept':
+                                # Add broader relation from member to superordinate concept
+                                graph.add((URIRef(member.uri), SKOS.broader, URIRef(superordinate.uri)))
+                                graph.add((URIRef(superordinate.uri), SKOS.narrower, URIRef(member.uri)))
+                            elif superordinate.type == 'collection':
+                                # Recursively process collection superordinates
+                                _add_coll_superordinates_as_broader(member, superordinate)
                 _add_coll_superordinates_as_broader(
                     c, collection
                 )
