@@ -197,13 +197,6 @@ class RDFProvider(MemoryProvider):
             col.infer_concept_relations = len(
                 set(broader).intersection(col.superordinates)) > 0
 
-    def _create_from_subject_typelist(self, subject, typelist):
-        list = []
-        for p in typelist:
-            term = SKOS.__getitem__(p)
-            list.extend(self._create_from_subject_predicate(subject, term))
-        return list
-
     def _get_id_for_subject(self, subject, uri):
         if (subject, DCTERMS.identifier, None) in self.graph:
             return self.to_text(self.graph.value(subject=subject, predicate=DCTERMS.identifier, any=False))
@@ -292,12 +285,6 @@ class RDFProvider(MemoryProvider):
             log.warning(
                 'Encountered an invalid language %s. Falling back to "und".' % language)
             return 'und'
-
-    def _scrub_label_types(self):
-        valid_label_types = Label.valid_types[:]
-        if 'sortLabel' in valid_label_types:
-            valid_label_types.remove('sortLabel')
-        return valid_label_types
 
     def _get_language_from_literal(self, data):
         if not hasattr(data, 'language') or data.language is None:
