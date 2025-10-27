@@ -234,6 +234,8 @@ class RDFProvider(MemoryProvider):
 
     def _read_markupped_literal(self, literal):
         if literal.datatype == RDF.HTML:
+            return (literal, self._get_language_from_literal(literal), None)
+        else:
             df = literal.value.cloneNode(True)
             if df.firstChild and df.firstChild.attributes and 'xml:lang' in df.firstChild.attributes.keys():
                 lang = self._scrub_language(
@@ -242,8 +244,6 @@ class RDFProvider(MemoryProvider):
             else:
                 lang = 'und'
             return(df.toxml(), lang, 'HTML')
-        else:
-            return (literal, self._get_language_from_literal(literal), None)
 
     def _create_note(self, literal, type):
         if not Note.is_valid_type(type):
