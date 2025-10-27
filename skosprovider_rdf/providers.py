@@ -173,7 +173,6 @@ class RDFProvider(MemoryProvider):
         return
 
     def _set_infer_concept_relations(self, clist):
-        collections = list({c for c in clist if isinstance(c, Collection)})
         for col in collections:
             if not col.superordinates:
                 col.infer_concept_relations = False
@@ -196,6 +195,7 @@ class RDFProvider(MemoryProvider):
             broader = _collect_broader(col, clist)
             col.infer_concept_relations = len(
                 set(broader).intersection(col.superordinates)) > 0
+        collections = list({c for c in clist if isinstance(c, Collection)})
 
     def _create_from_subject_typelist(self, subject, typelist):
         list = []
