@@ -248,14 +248,24 @@ def _add_labels(graph, c, subject):
 
 
 def _add_notes(graph, c, subject):
+    """TODO: Implement this function"""
     for n in c.notes:
-        predicate = URIRef(SKOS[n.type])
-        lang = extract_language(n.language)
-        if n.markup is None:
-            graph.add((subject, predicate, Literal(n.note, lang=lang)))
+        # Determine the note type - if it's a valid SKOS note type, use it, otherwise default to 'note'
+        notetype = n.type if hasattr(n, 'type') and n.type in [
+            'note', 'definition', 'scopeNote', 'example', 'historyNote', 
+            'editorialNote', 'changeNote'] else 'note'
+        predicate = URIRef(SKOS[notetype])
+        
+        # Extract language if present
+        lang = extract_language(n.language) if hasattr(n, 'language') and n.language else None
+        
+        # Add the note to the graph
+        if hasattr(n, 'markup') and n.markup is not None:
+            # If markup is specified, add as HTML
+            graph.add((subject, predicate, Literal(n.note, lang=lang, datatype=RDF.HTML)))
         else:
-            html = add_lang_to_html(n.note, lang)
-            graph.add((subject, predicate, Literal(html, datatype=RDF.HTML)))
+            # Otherwise add as plain literal
+            graph.add((subject, predicate, Literal(n.note, lang=lang)))
 
 
 def _add_sources(graph, c, subject):
