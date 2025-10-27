@@ -29,7 +29,7 @@ log = logging.getLogger(__name__)
 SKOS_THES = rdflib.Namespace('http://purl.org/iso25964/skos-thes#')
 
 
-class RDFProvider(MemoryProvider):
+class RDFProvider():
 
     '''
     Should the provider only take concepts into account explicitly linked
