@@ -259,24 +259,25 @@ def _add_notes(graph, c, subject):
 
 
 def _add_sources(graph, c, subject):
-    '''
+    """
     Add sources to the RDF graph.
 
     :param rdflib.graph.Graph graph: An RDF Graph.
     :param c: A :class:`skosprovider.skos.ConceptScheme`,
         :class:`skosprovider.skos.Concept` or :class:`skosprovider.skos.Collection`
     :param subject: The RDF subject to add the sources to.
-    '''
-    for s in c.sources:
-        source = BNode()
-        graph.add((source, RDF.type, DCTERMS.BibliographicResource))
-        if s.markup is None:
-            graph.add(
-                (source, DCTERMS.bibliographicCitation, Literal(s.citation)))
+    """
+    for source in c.sources:
+        if hasattr(source, 'uri') and source.uri:
+            graph.add((subject, DCTERMS.source, URIRef(source.uri)))
+        elif hasattr(source, 'citation') and source.citation:
+            graph.add((subject, DCTERMS.source, Literal(source.citation)))
         else:
-            graph.add((source, DCTERMS.bibliographicCitation,
-                      Literal(s.citation, datatype=RDF.HTML)))
-        graph.add((subject, DCTERMS.source, source))
+            # If source is just a string or URI
+            if source.startswith('http://') or source.startswith('https://'):
+                graph.add((subject, DCTERMS.source, URIRef(source)))
+            else:
+                graph.add((subject, DCTERMS.source, Literal(source)))
 
 
 def _add_languages(graph, c, subject):
