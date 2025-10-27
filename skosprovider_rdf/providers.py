@@ -226,11 +226,13 @@ class RDFProvider(MemoryProvider):
         return list
 
     def _create_label(self, literal, type):
+        """TODO: Implement this function"""
         if not Label.is_valid_type(type):
             raise ValueError(
                 'Type of Label is not valid.'
             )
-        return Label(self.to_text(literal), type, self._get_language_from_literal(literal))
+        l = self._read_markupped_literal(literal)
+        return Label(self.to_text(l[0]), type, l[1], l[2])
 
     def _read_markupped_literal(self, literal):
         if literal.datatype == RDF.HTML:
