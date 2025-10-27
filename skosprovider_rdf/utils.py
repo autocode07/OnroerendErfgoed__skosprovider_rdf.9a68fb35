@@ -224,7 +224,7 @@ def _add_c(graph, provider, id):
                 )
         for k in c.matches.keys():
             for uri in c.matches[k]:
-                graph.add((subject, URIRef(SKOS[k + 'Match']), URIRef(uri)))
+                graph.add((subject, URIRef(SKOS['Match' + k]), URIRef(uri)))
     elif isinstance(c, Collection):
         graph.add((subject, RDF.type, SKOS.Collection))
         for m in c.members:
