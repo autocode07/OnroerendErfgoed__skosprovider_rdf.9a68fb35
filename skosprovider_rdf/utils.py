@@ -174,16 +174,6 @@ def _add_c(graph, provider, id):
                         Recursively create broader/narrower relations between
                         collection members and the superordinate concept
                         '''
-                        for m in members:
-                            member = provider.get_by_id(m)
-                            if member.type == 'concept':
-                                graph.add(
-                                    (so, SKOS.narrower, URIRef(member.uri)))
-                                graph.add(
-                                    (URIRef(member.uri), SKOS.broader, so))
-                            elif member.type == 'collection':
-                                _add_coll_members_to_superordinate(
-                                    so, member.members)
                     _add_coll_members_to_superordinate(
                         subject, subordinate_array.members)
         for coll in c.member_of:
