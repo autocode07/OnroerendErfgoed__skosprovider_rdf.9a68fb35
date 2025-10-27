@@ -86,7 +86,7 @@ def _rdf_dumper(provider, id_list=None):
 
 
 def rdf_conceptscheme_dumper(provider):
-    '''
+    """
     Dump all information of the conceptscheme of a provider to a format that can be passed to a
     :class:`skosprovider.providers.RDFProvider`.
 
@@ -94,7 +94,7 @@ def rdf_conceptscheme_dumper(provider):
         that wil be turned into an :class:`rdflib.graph.Graph`.
 
     :rtype: :class:`rdflib.graph.Graph`
-    '''
+    """
     graph = Graph()
     graph.namespace_manager.bind("skos", SKOS)
     graph.namespace_manager.bind("dcterms", DCTERMS)
@@ -109,9 +109,7 @@ def rdf_conceptscheme_dumper(provider):
     _add_notes(graph, provider.concept_scheme, conceptscheme)
     _add_sources(graph, provider.concept_scheme, conceptscheme)
     _add_languages(graph, provider.concept_scheme, conceptscheme)
-    for c in provider.get_top_concepts():
-        graph.add((conceptscheme, SKOS.hasTopConcept, URIRef(c['uri'])))
-
+    
     return graph
 
 
