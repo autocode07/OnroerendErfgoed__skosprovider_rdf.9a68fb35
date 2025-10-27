@@ -170,20 +170,28 @@ def _add_c(graph, provider, id):
                           URIRef(subordinate_array.uri)))
                 if subordinate_array.infer_concept_relations:
                     def _add_coll_members_to_superordinate(so, members):
-                        '''
+                        """
                         Recursively create broader/narrower relations between
                         collection members and the superordinate concept
-                        '''
-                        for m in members:
-                            member = provider.get_by_id(m)
-                            if member.type == 'concept':
-                                graph.add(
-                                    (so, SKOS.narrower, URIRef(member.uri)))
-                                graph.add(
-                                    (URIRef(member.uri), SKOS.broader, so))
-                            elif member.type == 'collection':
-                                _add_coll_members_to_superordinate(
-                                    so, member.members)
+                        """
+                        for member in members:
+                            # Add superordinate as broader concept to member
+                            if hasattr(member, 'broader'):
+                                if so not in member.broader:
+                                    member.broader.append(so)
+                            else:
+                                member.broader = [so]
+        
+                            # Add member as narrower concept to superordinate
+                            if hasattr(so, 'narrower'):
+                                if member not in so.narrower:
+                                    so.narrower.append(member)
+                            else:
+                                so.narrower = [member]
+        
+                            # Recursively process if member has its own members (subcollection)
+                            if hasattr(member, 'members') and member.members:
+                                _add_coll_members_to_superordinate(so, member.members)
                     _add_coll_members_to_superordinate(
                         subject, subordinate_array.members)
         for coll in c.member_of:
