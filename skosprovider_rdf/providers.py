@@ -215,11 +215,10 @@ class RDFProvider(MemoryProvider):
     def _create_from_subject_predicate(self, subject, predicate):
         list = []
         for s, p, o in self.graph.triples((subject, predicate, None)):
-            type = predicate.split('#')[-1]
             if Label.is_valid_type(type):
                 o = self._create_label(o, type)
             elif Note.is_valid_type(type):
-                o = self._create_note(o, type)
+                pass
             else:
                 o = self._get_id_for_subject(o, self.to_text(o))
             list.append(o)
